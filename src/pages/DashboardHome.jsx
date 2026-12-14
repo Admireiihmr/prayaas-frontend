@@ -50,7 +50,7 @@ export default function DashboardHome() {
   const s = data?.stats
   const stats = [
     { key: 'total', label: t('dash_total'), sub: t('dash_total_sub'), value: s?.total ?? '—' },
-    { key: 'flagged', label: t('dash_flagged'), sub: t('dash_flagged_sub'), value: s?.flagged ?? '—' },
+    { key: 'flagged', label: t('dash_flagged'), sub: t('dash_flagged_sub'), value: s?.flagged ?? '—', isAlert: s?.flagged > 0 },
     {
       key: 'conf',
       label: t('dash_confidence'),
@@ -92,8 +92,8 @@ export default function DashboardHome() {
       )}
 
       <dl className="panel stats">
-        {stats.map(({ key, label, sub, value, isDate }) => (
-          <div key={key} className="stat">
+        {stats.map(({ key, label, sub, value, isDate, isAlert }) => (
+          <div key={key} className={isAlert ? 'stat is-alert' : 'stat'}>
             <dt>{label}</dt>
             <dd className={isDate ? 'stat-value is-date' : 'stat-value'}>
               {loading ? <span className="skeleton" /> : value}

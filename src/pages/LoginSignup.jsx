@@ -3,14 +3,12 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import logoMark from '@/assets/logo-mark.png'
+import mouth from '@/assets/mouth.svg'
 import { useLanguage } from '@/context/LanguageContext'
 import { useUser } from '@/context/UserContext'
 import { api } from '@/services/apiClient'
 
 const PASSWORD_RULE = /^(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/
-
-/** The screening flow, in the order the next screen asks for it. */
-const STEPS = ['screen_patient', 'screen_image', 'screen_result']
 
 function PasswordField({ id, label, value, onChange, autoComplete, hint }) {
   const [shown, setShown] = useState(false)
@@ -108,32 +106,20 @@ export default function LoginSignup() {
 
   return (
     <div className="auth">
-      <section className="auth-brand">
-        <div className="brand">
-          <img src={logoMark} alt="" />
-          <span>{t('app_name')}</span>
-        </div>
-
-        <div className="auth-pitch">
-          <p className="auth-headline">{t('auth_hero')}</p>
-          <p>{t('auth_hero_sub')}</p>
-          <ol className="auth-steps">
-            {STEPS.map((key) => (
-              <li key={key}>{t(key)}</li>
-            ))}
-          </ol>
-          <p className="auth-disclaimer">{t('screen_disclaimer')}</p>
-        </div>
-
-        <img
-          src="/cropped-cropped-IIHMR-Logo-03.png"
-          alt="IIHMR Bangalore — Institute of Health Management Research"
-          className="auth-institute"
-        />
-      </section>
-
       <main className="auth-main">
-        <div className="auth-form">
+        <div className="auth-card">
+          <div className="auth-identity">
+            <img
+              src="/cropped-cropped-IIHMR-Logo-03.png"
+              alt="IIHMR Bangalore — Institute of Health Management Research"
+              className="inst-logo"
+            />
+            <div className="brand">
+              <img src={logoMark} alt="" />
+              <span>{t('app_name')}</span>
+            </div>
+          </div>
+
           <header>
             <h1>{isLogin ? t('auth_welcome') : t('auth_create')}</h1>
             <p className="muted">{isLogin ? t('auth_welcome_sub') : t('auth_create_sub')}</p>
@@ -196,6 +182,14 @@ export default function LoginSignup() {
           </p>
         </div>
       </main>
+
+      {/* After the form in the page, so phones and keyboards reach sign-in first. */}
+      <aside className="auth-art">
+        <p className="auth-headline">{t('auth_hero')}</p>
+        <p className="auth-sub">{t('auth_hero_sub')}</p>
+        <img src={mouth} alt="" className="auth-mouth" />
+        <p className="auth-disclaimer">{t('screen_disclaimer')}</p>
+      </aside>
     </div>
   )
 }

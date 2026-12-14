@@ -38,11 +38,24 @@ export default function DashboardLayout() {
     navigate('/', { replace: true })
   }
 
-  const brand = (
-    <div className="brand">
-      <img src={logoMark} alt="" />
-      <span>{t('app_name')}</span>
-    </div>
+  // The institute's logo always comes first, then the product name.
+  const identity = (
+    <>
+      <div className="institute">
+        <img
+          src="/cropped-cropped-IIHMR-Logo-03.png"
+          alt="IIHMR Bangalore — Institute of Health Management Research"
+          className="inst-logo"
+        />
+      </div>
+      <div className="brand">
+        <img src={logoMark} alt="" />
+        <div>
+          {t('app_name')}
+          <span className="byline">Powered by IIHMR.AI</span>
+        </div>
+      </div>
+    </>
   )
 
   return (
@@ -57,13 +70,13 @@ export default function DashboardLayout() {
         >
           {menuOpen ? <X size={20} /> : <Menu size={20} />}
         </button>
-        {brand}
+        {identity}
       </div>
 
       {menuOpen && <div className="scrim" onClick={() => setMenuOpen(false)} />}
 
       <aside className={menuOpen ? 'sidebar is-open' : 'sidebar'}>
-        {brand}
+        <div className="sidebar-head">{identity}</div>
 
         <nav>
           {NAV.map(({ to, icon: Icon, key }) => (
@@ -74,6 +87,7 @@ export default function DashboardLayout() {
         </nav>
 
         <div className="sidebar-foot">
+          <span className="powered small muted">Powered by IIHMR.AI</span>
           <div className="account">
             <strong>{name}</strong>
             <span className="small muted">{user.email}</span>
@@ -88,14 +102,6 @@ export default function DashboardLayout() {
           >
             <LogOut size={18} aria-hidden="true" /> {t('nav_logout')}
           </button>
-          <div className="institute">
-            <img
-              src="/cropped-cropped-IIHMR-Logo-03.png"
-              alt="IIHMR Bangalore — Institute of Health Management Research"
-              className="inst-logo"
-            />
-            <span className="small muted">Powered by IIHMR.AI</span>
-          </div>
         </div>
       </aside>
 

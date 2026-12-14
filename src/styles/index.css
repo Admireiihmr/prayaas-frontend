@@ -3,25 +3,29 @@
 
 :root,
 [data-theme='light'] {
-  --bg: #f3f5f6;
+  --bg: #f1f7f7;
   --surface: #ffffff;
-  --surface-2: #f7f9fa;
+  --surface-2: #f5faf9;
   --line: #d9dfe4;
   --line-strong: #7f909d;
   --ink: #122330;
   --ink-2: #43576a;
   --ink-3: #566a79;
-  --accent: #0b6079;
-  --accent-hover: #08495c;
+  --accent: #146a66;
+  --accent-hover: #0f524f;
   --accent-ink: #ffffff;
-  --accent-soft: #e5eff3;
+  --accent-soft: #e0f1ef;
   /* Reserved for screening outcomes and errors. */
   --refer: #a1241b;
   --refer-soft: #fbeeec;
   --clear: #1a6842;
   --clear-soft: #eaf4ee;
   /* The navy of the Prayaas mark. */
-  --brand: #001743;
+  /* Deep teal-slate for the shell; teal into slate blue behind the sign-in art. */
+  --side: linear-gradient(180deg, #1a3f3c 0%, #10272f 42%, #183c39 100%);
+  --side-line: rgb(255 255 255 / 0.14);
+  --brand: radial-gradient(85% 65% at 42% 74%, #31836f, transparent 70%),
+    radial-gradient(70% 60% at 72% 18%, #1f5772, transparent 72%), #25696c;
   --logo-filter: none;
   color-scheme: light;
 }
@@ -35,14 +39,15 @@
   --ink: #e7eef2;
   --ink-2: #bac8d2;
   --ink-3: #97a9b6;
-  --accent: #5fbbd3;
-  --accent-hover: #83cde0;
-  --accent-ink: #05202a;
-  --accent-soft: #173540;
+  --accent: #63c2b2;
+  --accent-hover: #86d3c6;
+  --accent-ink: #04211e;
+  --accent-soft: #163835;
   --refer: #ff9d93;
   --refer-soft: #38201f;
   --clear: #7fd3a5;
   --clear-soft: #163024;
+  --side: linear-gradient(180deg, #132e2c 0%, #0a1b21 42%, #122b29 100%);
   --logo-filter: invert(1) brightness(1.7);
   color-scheme: dark;
 }
@@ -65,6 +70,8 @@
   --refer-soft: #2b1110;
   --clear: #5cf0a0;
   --clear-soft: #05281a;
+  --side: #03090b;
+  --side-line: #31465a;
   --logo-filter: invert(1) brightness(1.7);
   color-scheme: dark;
 }
