@@ -1,5 +1,73 @@
-/* Palette lives in ThemeContext, which injects the active theme's variables
-   onto :root and paints the body. This file only holds the reset. */
+/* Design tokens and shared controls. Page layout lives in app.css.
+   ThemeContext only sets <html data-theme>; every colour is defined here. */
+
+:root,
+[data-theme='light'] {
+  --bg: #f3f5f6;
+  --surface: #ffffff;
+  --surface-2: #f7f9fa;
+  --line: #d9dfe4;
+  --line-strong: #7f909d;
+  --ink: #122330;
+  --ink-2: #43576a;
+  --ink-3: #566a79;
+  --accent: #0b6079;
+  --accent-hover: #08495c;
+  --accent-ink: #ffffff;
+  --accent-soft: #e5eff3;
+  /* Reserved for screening outcomes and errors. */
+  --refer: #a1241b;
+  --refer-soft: #fbeeec;
+  --clear: #1a6842;
+  --clear-soft: #eaf4ee;
+  /* The navy of the Prayaas mark. */
+  --brand: #001743;
+  --logo-filter: none;
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --bg: #0e161c;
+  --surface: #152028;
+  --surface-2: #1a2731;
+  --line: #2a3b47;
+  --line-strong: #637b8c;
+  --ink: #e7eef2;
+  --ink-2: #bac8d2;
+  --ink-3: #97a9b6;
+  --accent: #5fbbd3;
+  --accent-hover: #83cde0;
+  --accent-ink: #05202a;
+  --accent-soft: #173540;
+  --refer: #ff9d93;
+  --refer-soft: #38201f;
+  --clear: #7fd3a5;
+  --clear-soft: #163024;
+  --logo-filter: invert(1) brightness(1.7);
+  color-scheme: dark;
+}
+
+/* Highest contrast: near-black surfaces, no glow. */
+[data-theme='neon'] {
+  --bg: #000000;
+  --surface: #090e13;
+  --surface-2: #0f171e;
+  --line: #31465a;
+  --line-strong: #7d99af;
+  --ink: #ffffff;
+  --ink-2: #d6e3ed;
+  --ink-3: #abbfce;
+  --accent: #2ddcf7;
+  --accent-hover: #7ae9fb;
+  --accent-ink: #001419;
+  --accent-soft: #06313a;
+  --refer: #ff8f86;
+  --refer-soft: #2b1110;
+  --clear: #5cf0a0;
+  --clear-soft: #05281a;
+  --logo-filter: invert(1) brightness(1.7);
+  color-scheme: dark;
+}
 
 *,
 *::before,
@@ -9,20 +77,308 @@
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  /* One superfamily across every script the app is translated into. */
+  font-family: 'Anek Latin Variable', 'Anek Devanagari Variable', 'Anek Telugu Variable',
+    'Anek Tamil Variable', 'Anek Kannada Variable', system-ui, 'Segoe UI', sans-serif;
+  font-size: 15px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
-  transition: background 0.2s, color 0.2s;
+}
+
+h1,
+h2,
+h3,
+p,
+dl,
+dd,
+figure {
+  margin: 0;
+}
+
+h1 {
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+h2 {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+h3 {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 3px;
 }
 
 button,
 input,
 select,
 textarea {
-  font-family: inherit;
+  font: inherit;
+  color: inherit;
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent, #0891b2);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+.muted {
+  color: var(--ink-3);
+}
+
+.small {
+  font-size: 13px;
+}
+
+/* ---- Buttons ---- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+}
+
+.btn-secondary {
+  background: var(--surface);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.btn-secondary:hover {
+  background: var(--surface-2);
+}
+
+.btn-danger {
+  background: var(--refer);
+  color: var(--surface);
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.link-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+/* ---- Form fields ---- */
+
+.field {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+
+.field > label {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.input {
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.input::placeholder {
+  color: var(--ink-3);
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--refer);
+}
+
+.input-wrap {
+  position: relative;
+}
+
+.input-wrap .input {
+  padding-right: 44px;
+}
+
+.input-wrap .icon-btn {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+}
+
+.field-hint {
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.field-error {
+  font-size: 13px;
+  color: var(--refer);
+}
+
+.notice {
+  padding: 10px 14px;
+  border-left: 3px solid;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.notice-error {
+  border-color: var(--refer);
+  background: var(--refer-soft);
+  color: var(--refer);
+}
+
+.notice-success {
+  border-color: var(--clear);
+  background: var(--clear-soft);
+  color: var(--clear);
+}
+
+/* ---- Surfaces ---- */
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  min-width: 0;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.is-refer {
+  color: var(--refer);
+}
+
+.is-clear {
+  color: var(--clear);
+}
+
+/* ---- Dialog (native <dialog>: focus trap and Escape come with it) ---- */
+
+.dialog {
+  width: min(100% - 32px, var(--dialog-width, 380px));
+  max-height: 85vh;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 16px 48px rgb(0 0 0 / 0.28);
+}
+
+.dialog::backdrop {
+  background: rgb(3 10 18 / 0.6);
+}
+
+.dialog-body {
+  display: grid;
+  gap: 12px;
+  padding: 24px;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.skeleton {
+  display: inline-block;
+  width: 64px;
+  height: 14px;
+  border-radius: 3px;
+  background: var(--line);
+  animation: skeleton 1.4s ease-in-out infinite;
+}
+
+@keyframes skeleton {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }
