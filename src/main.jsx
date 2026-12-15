@@ -13,7 +13,6 @@ import '@fontsource-variable/anek-kannada'
 
 import App from '@/App.jsx'
 import '@/styles/index.css'
-import '@/styles/app.css'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

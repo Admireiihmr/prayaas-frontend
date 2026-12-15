@@ -2,8 +2,9 @@ import jsPDF from 'jspdf'
 import { Download, ImageUp, RotateCcw, ScanLine } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
-import PageHeader from '@/components/PageHeader'
 import { useLanguage } from '@/context/LanguageContext'
+import { useTheme } from '@/context/ThemeContext'
+import { useResponsive } from '@/hooks/useResponsive'
 import { api } from '@/services/apiClient'
 
 const ACCEPTED = ['image/jpeg', 'image/png']
@@ -175,7 +176,9 @@ async function buildReportPdf({ result, submitted }) {
 }
 
 export default function ScreeningPage() {
+  const { theme: T } = useTheme()
   const { t } = useLanguage()
+  const { isMobile, isTablet } = useResponsive()
 
   const [patient, setPatient] = useState(EMPTY_PATIENT)
   const [file, setFile] = useState(null)
@@ -199,6 +202,13 @@ export default function ScreeningPage() {
     // Without this the blob URL leaks on every new selection.
     return () => URL.revokeObjectURL(url)
   }, [file])
+
+  const oneCol = isMobile || isTablet
+  const pagePad = isMobile ? '20px 14px' : isTablet ? '24px 18px' : '32px 40px'
+  const card = { background: T.cardBg, border: `1px solid ${T.cardBorder}`, borderRadius: 20, padding: isMobile ? 18 : 24, boxShadow: T.cardShadow, marginBottom: 20 }
+
+  const label = { display: 'block', fontSize: 11, fontWeight: 700, color: T.textMuted, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 6 }
+  const field = { width: '100%', padding: '11px 13px', border: `1px solid ${T.inputBorder}`, background: T.inputBg, color: T.inputText, borderRadius: 10, fontSize: 13, outline: 'none', fontFamily: 'inherit' }
 
   const set = (k) => (e) => setPatient((p) => ({ ...p, [k]: e.target.value }))
 
@@ -267,171 +277,203 @@ export default function ScreeningPage() {
     { key: 'abha', label: t('screen_abha'), placeholder: t('screen_optional') },
   ]
 
-  const steps = result?.processing_steps ?? []
-
   return (
-    <div className="page">
-      <PageHeader title={t('screen_title')} subtitle={t('screen_sub')} />
+    <div style={{ minHeight: '100%', background: T.pageBg, padding: pagePad }}>
+      <div style={{ marginBottom: isMobile ? 18 : 26 }}>
+        <h1 style={{ fontSize: isMobile ? 18 : 22, fontWeight: 700, color: T.textPrimary, margin: '0 0 4px' }}>{t('screen_title')}</h1>
+        <p style={{ fontSize: 13, color: T.textMuted, margin: 0 }}>{t('screen_sub')}</p>
+      </div>
 
       <form onSubmit={handleSubmit}>
-        <div className="panel">
-          <section className="form-section">
-            <h2>{t('screen_patient')}</h2>
-            <div className="form-grid">
-              {fields.map((f) => {
-                const control = {
-                  id: f.key,
-                  className: 'input',
-                  value: patient[f.key],
-                  onChange: set(f.key),
-                  'aria-required': f.required || undefined,
-                  'aria-invalid': errors[f.key] ? true : undefined,
-                  'aria-describedby': errors[f.key] ? `${f.key}-error` : undefined,
-                }
-                return (
-                  <div key={f.key} className="field">
-                    <label htmlFor={f.key}>
-                      {f.label}
-                      {f.required && <span className="required" aria-hidden="true"> *</span>}
-                    </label>
-                    {f.select ? (
-                      <select {...control}>
-                        <option value="">{t('screen_select')}</option>
-                        <option value="Male">{t('screen_male')}</option>
-                        <option value="Female">{t('screen_female')}</option>
-                        <option value="Other">{t('screen_other')}</option>
-                      </select>
-                    ) : (
-                      <input
-                        {...control}
-                        type={f.type || 'text'}
-                        min={f.type === 'number' ? 1 : undefined}
-                        max={f.type === 'number' ? 120 : undefined}
-                        placeholder={f.placeholder}
-                        autoComplete="off"
-                      />
-                    )}
-                    {errors[f.key] && (
-                      <p id={`${f.key}-error`} className="field-error">
-                        {errors[f.key]}
-                      </p>
-                    )}
-                  </div>
-                )
-              })}
-            </div>
-          </section>
-
-          <section className="form-section">
-            <h2>{t('screen_image')}</h2>
-            <div className="stack">
-              <div
-                role="button"
-                tabIndex={0}
-                className={dragging ? 'dropzone is-dragging' : 'dropzone'}
-                onClick={() => inputRef.current?.click()}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault()
-                    inputRef.current?.click()
-                  }
-                }}
-                onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
-                onDragLeave={() => setDragging(false)}
-                onDrop={(e) => { e.preventDefault(); setDragging(false); handleFiles(e.dataTransfer.files) }}
-              >
-                {preview ? (
-                  <img src={preview} alt="Selected scan" />
+        {/* Patient */}
+        <div style={card}>
+          <h2 style={{ fontSize: 15, fontWeight: 700, color: T.textPrimary, margin: '0 0 16px' }}>{t('screen_patient')}</h2>
+          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(auto-fit, minmax(180px, 1fr))', gap: 16 }}>
+            {fields.map((f) => (
+              <div key={f.key}>
+                <label htmlFor={f.key} style={label}>
+                  {f.label} {f.required && <span style={{ color: '#ef4444' }}>*</span>}
+                </label>
+                {f.select ? (
+                  <select id={f.key} value={patient.gender} onChange={set('gender')} style={{ ...field, cursor: 'pointer' }}>
+                    <option value="">{t('screen_select')}</option>
+                    <option value="Male">{t('screen_male')}</option>
+                    <option value="Female">{t('screen_female')}</option>
+                    <option value="Other">{t('screen_other')}</option>
+                  </select>
                 ) : (
-                  <div>
-                    <ImageUp size={28} aria-hidden="true" />
-                    <p className="dropzone-title">{t('screen_drop')}</p>
-                    <p className="small muted">{t('screen_browse')}</p>
-                  </div>
+                  <input
+                    id={f.key}
+                    type={f.type || 'text'}
+                    min={f.type === 'number' ? 1 : undefined}
+                    max={f.type === 'number' ? 120 : undefined}
+                    value={patient[f.key]}
+                    onChange={set(f.key)}
+                    placeholder={f.placeholder}
+                    style={field}
+                    autoComplete="off"
+                  />
                 )}
+                {errors[f.key] && <p style={{ margin: '4px 0 0', fontSize: 11, color: '#ef4444' }}>{errors[f.key]}</p>}
               </div>
-
-              <input ref={inputRef} type="file" accept="image/jpeg,image/png" onChange={(e) => handleFiles(e.target.files)} hidden />
-
-              {file && <p className="small muted file-name">{file.name}</p>}
-              {errors.file && <p className="field-error">{errors.file}</p>}
-              {apiError && (
-                <div role="alert" className="notice notice-error">
-                  {apiError}
-                </div>
-              )}
-
-              <div className="actions">
-                <button type="submit" className="btn btn-primary" disabled={loading}>
-                  <ScanLine size={16} aria-hidden="true" /> {loading ? t('screen_analyzing') : t('screen_analyze')}
-                </button>
-                <button type="button" className="btn btn-secondary" onClick={handleReset} disabled={loading}>
-                  <RotateCcw size={15} aria-hidden="true" /> {t('screen_reset')}
-                </button>
-              </div>
-            </div>
-          </section>
+            ))}
+          </div>
         </div>
 
-        {result && (
-          <section
-            className={isConcerning(result.label) ? 'panel report is-refer' : 'panel report is-clear'}
-            aria-label={t('screen_result')}
-            aria-live="polite"
-          >
-            <header className="report-head">
-              <h2 className="report-finding">{result.label}</h2>
-              <p className="report-confidence">
-                <strong>{(result.confidence * 100).toFixed(1)}%</strong> {t('dash_conf')}
-              </p>
-            </header>
+        {/* Image */}
+        <div style={card}>
+          <h2 style={{ fontSize: 15, fontWeight: 700, color: T.textPrimary, margin: '0 0 16px' }}>{t('screen_image')}</h2>
 
-            <ul className="report-block probabilities">
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={() => inputRef.current?.click()}
+            onKeyDown={(e) => e.key === 'Enter' && inputRef.current?.click()}
+            onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={(e) => { e.preventDefault(); setDragging(false); handleFiles(e.dataTransfer.files) }}
+            style={{
+              display: 'grid',
+              placeItems: 'center',
+              minHeight: 220,
+              padding: 16,
+              border: `2px dashed ${dragging ? T.accent : T.cardBorder}`,
+              borderRadius: 14,
+              background: dragging ? `${T.accent}0d` : T.inputBg,
+              cursor: 'pointer',
+              transition: 'all 0.15s',
+            }}
+          >
+            {preview ? (
+              <img src={preview} alt="Selected scan" style={{ maxWidth: '100%', maxHeight: 260, borderRadius: 10, objectFit: 'contain' }} />
+            ) : (
+              <div style={{ textAlign: 'center', color: T.textMuted }}>
+                <ImageUp size={30} color={T.textMuted} style={{ marginBottom: 10 }} />
+                <div style={{ fontSize: 14, fontWeight: 600, color: T.textSecondary }}>{t('screen_drop')}</div>
+                <div style={{ fontSize: 12, marginTop: 3 }}>{t('screen_browse')}</div>
+              </div>
+            )}
+          </div>
+
+          <input ref={inputRef} type="file" accept="image/jpeg,image/png" onChange={(e) => handleFiles(e.target.files)} style={{ display: 'none' }} />
+
+          {file && <p style={{ fontSize: 11.5, color: T.textMuted, margin: '8px 0 0', wordBreak: 'break-all' }}>{file.name}</p>}
+          {errors.file && <p style={{ fontSize: 11.5, color: '#ef4444', margin: '8px 0 0' }}>{errors.file}</p>}
+          {apiError && (
+            <div role="alert" style={{ marginTop: 14, padding: '11px 14px', background: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', borderRadius: 10, fontSize: 12.5 }}>
+              ⚠ {apiError}
+            </div>
+          )}
+
+          <div style={{ display: 'flex', gap: 10, marginTop: 18, flexDirection: isMobile ? 'column' : 'row' }}>
+            <button
+              type="submit"
+              disabled={loading}
+              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '12px 26px', borderRadius: 12, border: 'none', background: loading ? T.textMuted : T.accent, color: '#fff', fontWeight: 700, fontSize: 13, cursor: loading ? 'not-allowed' : 'pointer' }}
+            >
+              <ScanLine size={15} /> {loading ? t('screen_analyzing') : t('screen_analyze')}
+            </button>
+            <button
+              type="button"
+              onClick={handleReset}
+              disabled={loading}
+              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '12px 22px', borderRadius: 12, border: `1px solid ${T.cardBorder}`, background: T.cardBg, color: T.textSecondary, fontWeight: 600, fontSize: 13, cursor: 'pointer' }}
+            >
+              <RotateCcw size={14} /> {t('screen_reset')}
+            </button>
+          </div>
+        </div>
+
+        {/* Result */}
+        {result && (
+          <div style={card}>
+            <h2 style={{ fontSize: 15, fontWeight: 700, color: T.textPrimary, margin: '0 0 16px' }}>{t('screen_result')}</h2>
+
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'baseline',
+                justifyContent: 'space-between',
+                gap: 12,
+                padding: '14px 16px',
+                borderRadius: 12,
+                border: `1px solid ${isConcerning(result.label) ? '#ef4444' : '#22c55e'}`,
+                background: isConcerning(result.label) ? '#fef2f2' : '#f0fdf4',
+              }}
+            >
+              <span style={{ fontSize: 16, fontWeight: 700, color: isConcerning(result.label) ? '#b91c1c' : '#15803d' }}>{result.label}</span>
+              <span style={{ fontSize: 13, color: T.textMuted, fontVariantNumeric: 'tabular-nums' }}>{(result.confidence * 100).toFixed(1)}%</span>
+            </div>
+
+            <div style={{ display: 'grid', gap: 12, marginTop: 18 }}>
               {Object.entries(result.probabilities)
                 .sort((a, b) => b[1] - a[1])
                 .map(([name, value]) => (
-                  <li key={name}>
-                    <span>{name}</span>
-                    <span className="bar">
-                      <span className={isConcerning(name) ? 'is-refer' : 'is-clear'} style={{ width: `${value}%` }} />
-                    </span>
-                    <span className="num">{value.toFixed(1)}%</span>
-                  </li>
+                  <div key={name}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, marginBottom: 5, color: T.textSecondary }}>
+                      <span>{name}</span>
+                      <span style={{ fontVariantNumeric: 'tabular-nums', color: T.textMuted }}>{value.toFixed(1)}%</span>
+                    </div>
+                    <div style={{ height: 8, borderRadius: 4, background: T.divider, overflow: 'hidden' }}>
+                      <div style={{ width: `${value}%`, height: '100%', borderRadius: 4, background: isConcerning(name) ? '#ef4444' : '#22c55e', transition: 'width 0.3s' }} />
+                    </div>
+                  </div>
                 ))}
-            </ul>
+            </div>
 
-            {steps.length > 0 && (
-              <div className="report-block">
-                <h3>{t('screen_processing')}</h3>
-                {/* A single step is the original image alone (normal findings skip
-                    segmentation and Grad-CAM), captioned with the finding. */}
-                <div className={steps.length === 1 ? 'figures is-single' : 'figures'}>
-                  {steps.map((step) => (
-                    <figure key={step.label}>
-                      <img src={step.image} alt={step.label} />
-                      <figcaption className="small muted">{steps.length === 1 ? result.label : step.label}</figcaption>
-                    </figure>
-                  ))}
-                </div>
+            {result.processing_steps?.length > 0 && (
+              <div style={{ marginTop: 22 }}>
+                <h3 style={{ fontSize: 12.5, fontWeight: 700, color: T.textPrimary, margin: '0 0 12px' }}>{t('screen_processing')}</h3>
+                {result.processing_steps.length === 1 ? (
+                  // Just the original image (normal predictions skip segmentation/Grad-CAM) —
+                  // centered instead of stranded in the first cell of an otherwise-empty grid,
+                  // and captioned with the actual finding rather than the generic step name.
+                  <div style={{ display: 'flex', justifyContent: 'center' }}>
+                    <div style={{ textAlign: 'center', width: '100%', maxWidth: 280 }}>
+                      <img
+                        src={result.processing_steps[0].image}
+                        alt={result.processing_steps[0].label}
+                        style={{ width: '100%', aspectRatio: '1', objectFit: 'cover', borderRadius: 10, border: `1px solid ${T.cardBorder}` }}
+                      />
+                      <div style={{ fontSize: 10.5, color: T.textMuted, marginTop: 6 }}>{result.label}</div>
+                    </div>
+                  </div>
+                ) : (
+                  <div style={{ display: 'grid', gridTemplateColumns: `repeat(${isMobile ? 2 : 3}, 1fr)`, gap: 12 }}>
+                    {result.processing_steps.map((step) => (
+                      <div key={step.label} style={{ textAlign: 'center' }}>
+                        <img
+                          src={step.image}
+                          alt={step.label}
+                          style={{ width: '100%', aspectRatio: '1', objectFit: 'cover', borderRadius: 10, border: `1px solid ${T.cardBorder}` }}
+                        />
+                        <div style={{ fontSize: 10.5, color: T.textMuted, marginTop: 6 }}>{step.label}</div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
 
             {submitted?.name && (
-              <dl className="report-block report-patient">
-                <div><dt>{t('screen_name')}</dt><dd>{submitted.name}</dd></div>
-                <div><dt>{t('screen_gender')}</dt><dd>{t(`screen_${submitted.gender.toLowerCase()}`)}</dd></div>
-                <div><dt>{t('screen_age')}</dt><dd>{submitted.age}</dd></div>
-                {submitted.abha && <div><dt>{t('screen_abha')}</dt><dd>{submitted.abha}</dd></div>}
-              </dl>
+              <p style={{ fontSize: 12.5, color: T.textMuted, margin: '18px 0 0' }}>
+                {submitted.name} · {submitted.gender} · {submitted.age}
+                {submitted.abha ? ` · ABHA ${submitted.abha}` : ''}
+              </p>
             )}
+            <p style={{ fontSize: 11, color: T.textMuted, margin: '8px 0 0' }}>{t('screen_disclaimer')}</p>
 
-            <footer className="report-block report-foot">
-              <p className="small muted">{t('screen_disclaimer')}</p>
-              <button type="button" className="btn btn-primary" onClick={handleDownloadReport} disabled={reportBusy}>
-                <Download size={16} aria-hidden="true" /> {reportBusy ? t('auth_processing') : t('screen_download_report')}
+            <div style={{ marginTop: 18 }}>
+              <button
+                type="button"
+                onClick={handleDownloadReport}
+                disabled={reportBusy}
+                style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '12px 22px', borderRadius: 12, border: 'none', background: reportBusy ? T.textMuted : T.accent, color: '#fff', fontWeight: 700, fontSize: 13, cursor: reportBusy ? 'not-allowed' : 'pointer' }}
+              >
+                <Download size={14} /> {reportBusy ? t('auth_processing') : t('screen_download_report')}
               </button>
-            </footer>
-          </section>
+            </div>
+          </div>
         )}
       </form>
     </div>
