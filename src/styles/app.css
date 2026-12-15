@@ -595,33 +595,11 @@
   margin-bottom: 12px;
 }
 
-.leads,
 .team,
 .papers {
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.leads {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.lead {
-  display: grid;
-  grid-template-columns: 112px minmax(0, 1fr);
-  gap: 20px;
-  align-items: start;
-  padding: 20px;
-  overflow-wrap: anywhere;
-}
-
-.lead > div:last-child {
-  display: grid;
-  gap: 8px;
-  justify-items: start;
 }
 
 .role {
@@ -810,7 +788,6 @@
     padding: 20px;
   }
 
-  .leads,
   .about-columns {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1019,24 +996,19 @@
     width: 100%;
   }
 
-  .lead {
-    grid-template-columns: 80px minmax(0, 1fr);
-    gap: 14px;
-    padding: 16px;
-  }
 }
 
-/* ---- The shell's teal-slate, in every theme ---- */
+/* ---- The shell's navy, in every theme ---- */
 
 .sidebar,
 .topbar {
   --line: var(--side-line);
   --ink: #ffffff;
-  --ink-2: #d3e4e2;
-  --ink-3: #a9c4c2;
+  --ink-2: #d5dcf2;
+  --ink-3: #aab5da;
   --surface-2: rgb(255 255 255 / 0.08);
   --logo-filter: brightness(0) invert(1);
-  --accent: #8fe0d2;
+  --accent: #9bb0ff;
   color: var(--ink);
 }
 

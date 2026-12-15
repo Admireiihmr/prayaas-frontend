@@ -3,27 +3,6 @@ import { useState } from 'react'
 import Dialog from '@/components/Dialog'
 import { useLanguage } from '@/context/LanguageContext'
 
-const LEADERSHIP = [
-  {
-    id: 'director',
-    name: 'Dr. Usha Manjunath',
-    role: 'Professor & Director, IIHMR Bangalore',
-    src: '/assets/Screenshot%202026-03-19%20220050.png',
-    bio: 'Professor with 25+ years of experience. Leads the IIHMR institute and its AI healthcare initiatives.',
-    email: 'director@ihmr.ai',
-    tags: ['Healthcare Management', 'AI Research', 'Leadership'],
-  },
-  {
-    id: 'admire',
-    name: 'Dr. Akash Prabhune',
-    role: 'Assistant Professor & Lead ADMIRE, IIHMR Bangalore',
-    src: '/assets/Screenshot 2026-03-24 155953.png',
-    bio: 'Lead of AI-driven Medical Research (ADMIRE). Spearheads cross-disciplinary projects combining oral oncology, data science, and clinical outcomes.',
-    email: 'admire@ihmr.ai',
-    tags: ['ADMIRE Lead', 'Clinical AI', 'Dentist'],
-  },
-]
-
 // Team photos are background-removed onto white (originals in assets/_originals).
 const TEAM = [
   { id: 'vs', name: 'Mr. Vinay R Srihari', role: 'Assistant Professor, IIHMR Bangalore', src: '/assets/vinay-white.png', bio: 'Expert in health management research and AI-driven medical solutions.', tags: ['Health Management', 'Research', 'AI'] },
@@ -131,24 +110,6 @@ export default function AboutUs() {
           </p>
         </section>
       </div>
-
-      <section>
-        <h2 className="section-title">{t('about_leadership')}</h2>
-        <ul className="leads">
-          {LEADERSHIP.map((p) => (
-            <li key={p.id} className="panel lead">
-              <PersonPhoto src={p.src} name={p.name} />
-              <div>
-                <h3>{p.name}</h3>
-                <p className="role">{p.role}</p>
-                <p>{p.bio}</p>
-                <p className="small muted">{p.tags.join(', ')}</p>
-                <a className="small" href={`mailto:${p.email}`}>{p.email}</a>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
 
       <section>
         <h2 className="section-title">{t('about_team')}</h2>

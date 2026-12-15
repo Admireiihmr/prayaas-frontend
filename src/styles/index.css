@@ -3,51 +3,52 @@
 
 :root,
 [data-theme='light'] {
-  --bg: #f1f7f7;
+  --bg: #f5f5f5;
   --surface: #ffffff;
-  --surface-2: #f5faf9;
-  --line: #d9dfe4;
-  --line-strong: #7f909d;
-  --ink: #122330;
-  --ink-2: #43576a;
-  --ink-3: #566a79;
-  --accent: #146a66;
-  --accent-hover: #0f524f;
+  --surface-2: #fafafa;
+  --line: #e4e6f0;
+  --line-strong: #8790ad;
+  --ink: #111827;
+  --ink-2: #374151;
+  --ink-3: #626262;
+  --accent: #00226d;
+  --accent-hover: #001a54;
   --accent-ink: #ffffff;
-  --accent-soft: #e0f1ef;
+  --accent-soft: #e8ecf8;
   /* Reserved for screening outcomes and errors. */
   --refer: #a1241b;
   --refer-soft: #fbeeec;
   --clear: #1a6842;
   --clear-soft: #eaf4ee;
-  /* The navy of the Prayaas mark. */
-  /* Deep teal-slate for the shell; teal into slate blue behind the sign-in art. */
-  --side: linear-gradient(180deg, #1a3f3c 0%, #10272f 42%, #183c39 100%);
-  --side-line: rgb(255 255 255 / 0.14);
-  --brand: radial-gradient(85% 65% at 42% 74%, #31836f, transparent 70%),
-    radial-gradient(70% 60% at 72% 18%, #1f5772, transparent 72%), #25696c;
+  /* The shell and the sign-in art share one navy. */
+  --side: linear-gradient(180deg, #0b2f85 0%, #00226d 40%, #001a55 100%);
+  --side-line: rgb(255 255 255 / 0.16);
+  --brand: radial-gradient(70% 55% at 85% 8%, #22399a, transparent 70%),
+    radial-gradient(80% 55% at 10% 100%, #001448, transparent 70%), #00226d;
   --logo-filter: none;
+  --font-display: 'Poppins', 'PT Sans', 'Anek Telugu Variable', 'Anek Tamil Variable',
+    'Anek Kannada Variable', system-ui, sans-serif;
   color-scheme: light;
 }
 
 [data-theme='dark'] {
-  --bg: #0e161c;
-  --surface: #152028;
-  --surface-2: #1a2731;
-  --line: #2a3b47;
-  --line-strong: #637b8c;
-  --ink: #e7eef2;
-  --ink-2: #bac8d2;
-  --ink-3: #97a9b6;
-  --accent: #63c2b2;
-  --accent-hover: #86d3c6;
-  --accent-ink: #04211e;
-  --accent-soft: #163835;
+  --bg: #0b1020;
+  --surface: #121a33;
+  --surface-2: #172041;
+  --line: #26315a;
+  --line-strong: #5f6fa6;
+  --ink: #e8ecf8;
+  --ink-2: #bcc6e3;
+  --ink-3: #98a4cb;
+  --accent: #9bb0ff;
+  --accent-hover: #bccaff;
+  --accent-ink: #00143d;
+  --accent-soft: #1b2756;
   --refer: #ff9d93;
   --refer-soft: #38201f;
   --clear: #7fd3a5;
   --clear-soft: #163024;
-  --side: linear-gradient(180deg, #132e2c 0%, #0a1b21 42%, #122b29 100%);
+  --side: linear-gradient(180deg, #0e1a45 0%, #0a1233 45%, #080f2b 100%);
   --logo-filter: invert(1) brightness(1.7);
   color-scheme: dark;
 }
@@ -70,7 +71,7 @@
   --refer-soft: #2b1110;
   --clear: #5cf0a0;
   --clear-soft: #05281a;
-  --side: #03090b;
+  --side: #02040c;
   --side-line: #31465a;
   --logo-filter: invert(1) brightness(1.7);
   color-scheme: dark;
@@ -86,10 +87,9 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  /* One superfamily across every script the app is translated into. */
-  font-family: 'Anek Latin Variable', 'Anek Devanagari Variable', 'Anek Telugu Variable',
-    'Anek Tamil Variable', 'Anek Kannada Variable', system-ui, 'Segoe UI', sans-serif;
-  font-size: 15px;
+  font-family: 'PT Sans', 'Poppins', 'Anek Telugu Variable', 'Anek Tamil Variable',
+    'Anek Kannada Variable', system-ui, sans-serif;
+  font-size: 16px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
@@ -105,13 +105,13 @@ figure {
 }
 
 h1 {
-  font-size: 26px;
-  font-weight: 600;
+  font-size: 24px;
+  font-weight: 700;
   line-height: 1.25;
 }
 
 h2 {
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 600;
   line-height: 1.35;
 }
@@ -388,4 +388,25 @@ textarea {
     transition: none !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Poppins for headings and anything that acts; PT Sans for reading. */
+h1,
+h2,
+h3,
+.btn,
+.link-btn,
+.nav-link,
+.brand,
+.field > label,
+.stat-value,
+.status,
+.table th,
+.report-finding,
+.report-confidence strong,
+.auth-headline,
+.dropzone-title,
+.theme-name,
+.role {
+  font-family: var(--font-display);
 }
